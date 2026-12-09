@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const pino = require('pino');
 const QR = require('qrcode');
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 
 const DATA = process.env.DATA_DIR || './data';
 const SECRET = process.env.OTP_SECRET || 'change-me';
@@ -24,12 +24,14 @@ const hash = (...p) => crypto.createHash('sha256').update(p.join(':') + SECRET).
 const wa = new Map(); // senderId -> { sock, ready, qr }
 async function connect(sender) {
   const { state, saveCreds } = await useMultiFileAuthState(path.join(DATA, 'auth', sender.id));
-  const sock = makeWASocket({ auth: state, logger: pino({ level: 'silent' }), browser: ['WA OTP Gateway', 'Chrome', '1.0'] });
+  let version;
+  try { ({ version } = await fetchLatestBaileysVersion()); console.log('WA version', version.join('.')); } catch (e) { console.log('WA version fetch failed', e.message); }
+  const sock = makeWASocket({ auth: state, ...(version ? { version } : {}), logger: pino({ level: 'silent' }), browser: ['WA OTP Gateway', 'Chrome', '1.0'] });
   const s = { sock, ready: false, qr: null };
   wa.set(sender.id, s);
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
-    if (qr) s.qr = await QR.toDataURL(qr);
+    if (qr) { console.log('QR ready for', sender.id); s.qr = await QR.toDataURL(qr); }
     if (connection === 'open') {
       s.ready = true; s.qr = null;
       sender.phone = (sock.user?.id || '').split(':')[0].split('@')[0]; save();
@@ -37,6 +39,7 @@ async function connect(sender) {
     if (connection === 'close') {
       s.ready = false;
       const code = lastDisconnect?.error?.output?.statusCode;
+      console.log('WA closed', sender.id, 'code', code, lastDisconnect?.error?.message);
       if (code === DisconnectReason.loggedOut) { fs.rmSync(path.join(DATA, 'auth', sender.id), { recursive: true, force: true }); wa.delete(sender.id); sender.phone = ''; save(); }
       else if (db.senders.includes(sender)) setTimeout(() => connect(sender), 3000);
     }
