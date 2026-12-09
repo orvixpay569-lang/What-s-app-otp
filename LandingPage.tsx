@@ -10,8 +10,8 @@ import {
   Smartphone,
   Zap,
 } from 'lucide-react';
-import { EMAIL_THEMES, EmailThemeId, renderOtpEmailHtml } from '../lib/emailThemes';
-import type { SiteSettings } from '../types/gateway';
+import { EMAIL_THEMES, EmailThemeId, renderOtpEmailHtml } from './emailThemes';
+import type { SiteSettings } from './gateway';
 
 interface LandingPageProps {
   settings: SiteSettings;

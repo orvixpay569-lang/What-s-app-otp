@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
-import { AdminLoginPage } from './components/AdminLoginPage';
-import { AdminPanel } from './components/AdminPanel';
-import { AuthPage } from './components/AuthPage';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { LandingPage } from './components/LandingPage';
-import { PublicProfileView } from './components/PublicProfileView';
-import { UserPanel } from './components/UserPanel';
+import { AdminLoginPage } from './AdminLoginPage';
+import { AdminPanel } from './AdminPanel';
+import { AuthPage } from './AuthPage';
+import { ErrorBoundary } from './ErrorBoundary';
+import { LandingPage } from './LandingPage';
+import { PublicProfileView } from './PublicProfileView';
+import { UserPanel } from './UserPanel';
 import {
   initFirebaseAuthListener,
   loadEncryptedAdminBackupFromFirestore,
-} from './lib/firebase';
-import type { SiteSettings, UserAccount } from './types/gateway';
+} from './firebase';
+import type { SiteSettings, UserAccount } from './gateway';
 
 type ViewRoute =
   | { name: 'landing' }

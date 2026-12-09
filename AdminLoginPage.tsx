@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
-import { formatOAuthError, googleSignIn } from '../lib/firebase';
-import type { SiteSettings } from '../types/gateway';
+import { formatOAuthError, googleSignIn } from './firebase';
+import type { SiteSettings } from './gateway';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface AdminLoginPageProps {

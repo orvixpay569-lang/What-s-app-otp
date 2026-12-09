@@ -24,14 +24,14 @@ import {
   StoredWebhook,
   verifyPassword,
   verifyToken,
-} from './server/store.js';
-import { startWa, waStatus, waSend, waRemove, waResume } from './server/whatsapp.js';
+} from './store.js';
+import { startWa, waStatus, waSend, waRemove, waResume } from './whatsapp.js';
 import {
   EMAIL_THEME_IDS,
   EmailThemeId,
   renderOtpEmailHtml,
   renderOtpEmailText,
-} from './src/lib/emailThemes.js';
+} from './emailThemes.js';
 
 dotenv.config();
 
@@ -540,10 +540,20 @@ export function createApiApp(): express.Express {
   });
 
   // Serve logo.png directly from uploaded website logo asset
+  app.get('/assets/aistudio/:file', (req, res) => {
+    const f = String(req.params.file || '');
+    const p = path.resolve(process.cwd(), f);
+    if (/^[\w.-]+\.png$/.test(f) && fs.existsSync(p)) {
+      res.sendFile(p);
+      return;
+    }
+    res.status(404).end();
+  });
+
   app.get('/logo.png', (_req, res) => {
     const uploadedLogo = path.resolve(
       process.cwd(),
-      'public/assets/aistudio/file_00000000ba40821184036019682baf97_84206089.png'
+      'file_00000000ba40821184036019682baf97_84206089.png'
     );
     if (fs.existsSync(uploadedLogo)) {
       res.setHeader('Content-Type', 'image/png');

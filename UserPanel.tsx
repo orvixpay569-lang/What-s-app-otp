@@ -35,7 +35,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { EMAIL_THEMES, EmailThemeId, renderOtpEmailHtml } from '../lib/emailThemes';
+import { EMAIL_THEMES, EmailThemeId, renderOtpEmailHtml } from './emailThemes';
 import {
   auth,
   connectGmailOAuthAccount,
@@ -45,14 +45,14 @@ import {
   saveEncryptedUserBackupToFirestore,
   syncGmailSenderToFirestore,
   syncUserAccountToFirestore,
-} from '../lib/firebase';
+} from './firebase';
 import type {
   GmailSender,
   NotificationItem,
   OtpLog,
   SiteSettings,
   UserAccount,
-} from '../types/gateway';
+} from './gateway';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 type UserTab = 'dashboard' | 'apis' | 'gmails' | 'otps' | 'themes' | 'profile';

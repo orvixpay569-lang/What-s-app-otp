@@ -5,8 +5,8 @@ import {
   googleSignIn,
   loadEncryptedUserBackupFromFirestore,
   syncUserAccountToFirestore,
-} from '../lib/firebase';
-import type { SiteSettings, UserAccount } from '../types/gateway';
+} from './firebase';
+import type { SiteSettings, UserAccount } from './gateway';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface AuthPageProps {

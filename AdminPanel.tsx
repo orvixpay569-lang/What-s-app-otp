@@ -37,7 +37,7 @@ import {
   loadAdminFirestoreSnapshot,
   loadEncryptedAdminBackupFromFirestore,
   saveEncryptedAdminBackupToFirestore,
-} from '../lib/firebase';
+} from './firebase';
 import type {
   GmailSender,
   NotificationItem,
@@ -45,7 +45,7 @@ import type {
   SiteSettings,
   UserAccount,
   WebhookRecord,
-} from '../types/gateway';
+} from './gateway';
 
 type AdminTab =
   | 'dashboard'

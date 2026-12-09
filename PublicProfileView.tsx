@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react';
-import type { SiteSettings } from '../types/gateway';
+import type { SiteSettings } from './gateway';
 
 interface PublicProfileData {
   profileSlug: string;

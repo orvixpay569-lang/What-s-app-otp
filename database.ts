@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import type { EmailThemeId } from '../src/lib/emailThemes.js';
+import type { EmailThemeId } from './emailThemes.js';
 
 export interface StoredUser {
   uid: string;

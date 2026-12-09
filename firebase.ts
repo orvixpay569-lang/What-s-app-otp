@@ -19,7 +19,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import type { EmailThemeId } from './emailThemes';
-import firebaseConfig from '../../firebase-applet-config.json';
+import firebaseConfig from './firebase-applet-config.json';
 
 export const SCOPES = [
   'https://www.googleapis.com/auth/gmail.send',

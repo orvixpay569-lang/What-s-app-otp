@@ -1,4 +1,4 @@
-import type { EmailThemeId } from '../lib/emailThemes';
+import type { EmailThemeId } from './emailThemes';
 
 export interface UserAccount {
   uid: string;
