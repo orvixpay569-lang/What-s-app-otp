@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Registered Smart OTP API user profile and gateway credentials.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "telegramUsername": { "type": "string", "maxLength": 64 },
+        "telegramVerified": { "type": "boolean" },
+        "apiKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "webhookSecret": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "webhookUrl": { "type": "string", "maxLength": 500 },
+        "profileSlug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeTheme": { "type": "string", "enum": ["dark", "white", "blue", "minimal", "neon", "corporate", "emerald", "sunset", "indigo", "slate", "aurora", "crimson", "ocean", "luxury", "terminal", "pastel"], "maxLength": 16 },
+        "status": { "type": "string", "enum": ["active", "suspended"], "maxLength": 24 },
+        "role": { "type": "string", "enum": ["user", "admin"], "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "firstName", "email", "apiKey", "webhookSecret", "profileSlug", "activeTheme", "status", "role", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public non-PII user showcase card accessible via shareable profile link.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileSlug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "telegramUsername": { "type": "string", "maxLength": 64 },
+        "telegramVerified": { "type": "boolean" },
+        "otpsSentCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "profileSlug", "displayName", "telegramVerified", "otpsSentCount", "createdAt", "updatedAt"]
+    },
+    "GmailSender": {
+      "title": "GmailSender",
+      "description": "Connected Gmail account used in round-robin OTP rotation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "method": { "type": "string", "enum": ["oauth", "app_password"], "maxLength": 20 },
+        "isActive": { "type": "boolean" },
+        "rotationOrder": { "type": "number" },
+        "otpsSent": { "type": "number" },
+        "otpsVerified": { "type": "number" },
+        "lastUsedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "email", "method", "isActive", "rotationOrder", "otpsSent", "otpsVerified", "lastUsedAtMs", "createdAt", "updatedAt"]
+    },
+    "OtpLog": {
+      "title": "OtpLog",
+      "description": "Sent OTP transaction record with campaign, sender Gmail, expiry, and verification status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "campaignName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "maskedCode": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "digits": { "type": "number" },
+        "expiryLabel": { "type": "string", "enum": ["10m", "30m", "1h", "10h", "24h"], "maxLength": 10 },
+        "expiresAtMs": { "type": "number" },
+        "theme": { "type": "string", "enum": ["dark", "white", "blue", "minimal", "neon", "corporate", "emerald", "sunset", "indigo", "slate", "aurora", "crimson", "ocean", "luxury", "terminal", "pastel"], "maxLength": 16 },
+        "status": { "type": "string", "enum": ["sent", "verified", "expired", "failed"], "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "senderId", "senderEmail", "campaignName", "recipientEmail", "maskedCode", "digits", "expiryLabel", "expiresAtMs", "theme", "status", "createdAt", "updatedAt"]
+    },
+    "WebhookConfig": {
+      "title": "WebhookConfig",
+      "description": "Client website webhook endpoint and delivery status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "websiteUrl": { "type": "string", "minLength": 8, "maxLength": 500 },
+        "lastStatus": { "type": "string", "maxLength": 32 },
+        "lastResponseCode": { "type": "number" },
+        "lastTriggeredAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "websiteUrl", "lastStatus", "lastResponseCode", "lastTriggeredAtMs", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Admin broadcast or targeted platform notification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "targetUid", "title", "message", "createdBy", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global platform branding and default OTP gateway settings.",
+      "type": "object",
+      "properties": {
+        "websiteName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "logoUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "defaultExpiry": { "type": "string", "enum": ["10m", "30m", "1h", "10h", "24h"], "maxLength": 10 },
+        "defaultDigits": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["websiteName", "logoUrl", "defaultExpiry", "defaultDigits", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized platform administrator lookup record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-isolated user accounts and gateway configuration."
+    },
+    "/public_profiles/{profileSlug}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public profile cards referenced by profile link."
+    },
+    "/gmail_senders/{senderId}": {
+      "schema": { "$ref": "#/entities/GmailSender" },
+      "description": "Connected Gmail senders for round-robin OTP rotation."
+    },
+    "/otp_logs/{otpId}": {
+      "schema": { "$ref": "#/entities/OtpLog" },
+      "description": "OTP delivery and verification audit records."
+    },
+    "/webhooks/{webhookId}": {
+      "schema": { "$ref": "#/entities/WebhookConfig" },
+      "description": "Registered client webhook endpoints."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Admin-dispatched announcements to users."
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global platform website settings."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator registry."
+    }
+  }
+}

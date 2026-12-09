@@ -1,0 +1,358 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection check sentinel
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'pmirajmolla786@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'firstName', 'email', 'apiKey', 'webhookSecret', 'profileSlug', 'activeTheme', 'status', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'firstName', 'lastName', 'email', 'telegramUsername', 'telegramVerified', 'apiKey', 'webhookSecret', 'webhookUrl', 'profileSlug', 'activeTheme', 'status', 'apiStatus', 'emailVerified', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 80
+        && (!('lastName' in data) || (data.lastName is string && data.lastName.size() <= 80))
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && (!('telegramUsername' in data) || (data.telegramUsername is string && data.telegramUsername.size() <= 64))
+        && (!('telegramVerified' in data) || data.telegramVerified is bool)
+        && data.apiKey is string && data.apiKey.size() >= 8 && data.apiKey.size() <= 128
+        && data.webhookSecret is string && data.webhookSecret.size() >= 8 && data.webhookSecret.size() <= 128
+        && (!('webhookUrl' in data) || (data.webhookUrl is string && data.webhookUrl.size() <= 500))
+        && data.profileSlug is string && data.profileSlug.size() >= 3 && data.profileSlug.size() <= 80 && data.profileSlug.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.activeTheme in ['dark', 'white', 'blue', 'minimal', 'neon', 'corporate', 'emerald', 'sunset', 'indigo', 'slate', 'aurora', 'crimson', 'ocean', 'luxury', 'terminal', 'pastel']
+        && data.status in ['active', 'suspended']
+        && (!('apiStatus' in data) || data.apiStatus in ['active', 'banned'])
+        && (!('emailVerified' in data) || data.emailVerified is bool)
+        && data.role in ['user', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['uid', 'profileSlug', 'displayName', 'telegramVerified', 'otpsSentCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'profileSlug', 'displayName', 'telegramUsername', 'telegramVerified', 'otpsSentCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.profileSlug is string && data.profileSlug.size() >= 3 && data.profileSlug.size() <= 80 && data.profileSlug.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 160
+        && (!('telegramUsername' in data) || (data.telegramUsername is string && data.telegramUsername.size() <= 64))
+        && data.telegramVerified is bool
+        && data.otpsSentCount is number && data.otpsSentCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGmailSender(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'email', 'method', 'isActive', 'rotationOrder', 'otpsSent', 'otpsVerified', 'lastUsedAtMs', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'email', 'method', 'isActive', 'rotationOrder', 'otpsSent', 'otpsVerified', 'lastUsedAtMs', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.method in ['oauth', 'app_password']
+        && data.isActive is bool
+        && data.rotationOrder is number && data.rotationOrder >= 0
+        && data.otpsSent is number && data.otpsSent >= 0
+        && data.otpsVerified is number && data.otpsVerified >= 0
+        && data.lastUsedAtMs is number && data.lastUsedAtMs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOtpLog(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'senderId', 'senderEmail', 'campaignName', 'recipientEmail', 'maskedCode', 'digits', 'expiryLabel', 'expiresAtMs', 'theme', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'senderId', 'senderEmail', 'campaignName', 'recipientEmail', 'maskedCode', 'digits', 'expiryLabel', 'expiresAtMs', 'theme', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidId(data.senderId)
+        && data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 180
+        && data.campaignName is string && data.campaignName.size() >= 1 && data.campaignName.size() <= 120
+        && data.recipientEmail is string && data.recipientEmail.size() >= 3 && data.recipientEmail.size() <= 180
+        && data.maskedCode is string && data.maskedCode.size() >= 4 && data.maskedCode.size() <= 16
+        && data.digits in [4, 5, 6]
+        && data.expiryLabel in ['10m', '30m', '1h', '10h', '24h']
+        && data.expiresAtMs is number && data.expiresAtMs > 0
+        && data.theme in ['dark', 'white', 'blue', 'minimal', 'neon', 'corporate', 'emerald', 'sunset', 'indigo', 'slate', 'aurora', 'crimson', 'ocean', 'luxury', 'terminal', 'pastel']
+        && data.status in ['sent', 'verified', 'expired', 'failed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWebhookConfig(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'websiteUrl', 'lastStatus', 'lastResponseCode', 'lastTriggeredAtMs', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'websiteUrl', 'lastStatus', 'lastResponseCode', 'lastTriggeredAtMs', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.websiteUrl is string && data.websiteUrl.size() >= 8 && data.websiteUrl.size() <= 500
+        && data.lastStatus is string && data.lastStatus.size() >= 1 && data.lastStatus.size() <= 32
+        && data.lastResponseCode is number
+        && data.lastTriggeredAtMs is number && data.lastTriggeredAtMs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'targetUid', 'title', 'message', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'targetUid', 'title', 'message', 'createdBy', 'createdAt'])
+        && isValidId(data.id)
+        && data.targetUid is string && data.targetUid.size() >= 1 && data.targetUid.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['websiteName', 'logoUrl', 'defaultExpiry', 'defaultDigits', 'updatedAt'])
+        && data.keys().hasOnly(['websiteName', 'logoUrl', 'defaultExpiry', 'defaultDigits', 'updatedAt'])
+        && data.websiteName is string && data.websiteName.size() >= 1 && data.websiteName.size() <= 80
+        && data.logoUrl is string && data.logoUrl.size() >= 1 && data.logoUrl.size() <= 500
+        && data.defaultExpiry in ['10m', '30m', '1h', '10h', '24h']
+        && data.defaultDigits in [4, 5, 6]
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEncryptedBackup(data) {
+      return data.keys().hasAll(['blob', 'updatedAt'])
+        && data.keys().hasOnly(['blob', 'updatedAt'])
+        && data.blob is string && data.blob.size() >= 1 && data.blob.size() <= 50000
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid)
+        && isOwner(uid)
+        && isValidUserAccount(incoming())
+        && incoming().uid == uid
+        && incoming().role == 'user'
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid)
+        && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(uid)
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['firstName', 'lastName', 'telegramUsername', 'telegramVerified', 'apiKey', 'webhookSecret', 'webhookUrl', 'activeTheme', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(uid) && isAdmin();
+
+      match /gateway_backup/{docId} {
+        allow get: if isValidId(uid) && isValidId(docId) && (isOwner(uid) || isAdmin());
+        allow list: if false;
+        allow create, update: if isValidId(uid)
+          && isValidId(docId)
+          && (isOwner(uid) || isAdmin())
+          && isValidEncryptedBackup(incoming())
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(uid) && isValidId(docId) && (isOwner(uid) || isAdmin());
+      }
+    }
+
+    match /public_profiles/{profileSlug} {
+      allow get: if isValidId(profileSlug);
+      allow list: if false;
+      allow create: if isValidId(profileSlug)
+        && isSignedIn()
+        && isValidPublicProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().profileSlug == profileSlug
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(profileSlug)
+        && isSignedIn()
+        && isValidPublicProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().profileSlug == existing().profileSlug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().uid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'telegramUsername', 'telegramVerified', 'otpsSentCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(profileSlug) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+    }
+
+    match /gmail_senders/{senderId} {
+      allow get: if isValidId(senderId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(senderId)
+        && isSignedIn()
+        && isValidGmailSender(incoming())
+        && incoming().id == senderId
+        && incoming().ownerId == request.auth.uid
+        && incoming().otpsSent == 0
+        && incoming().otpsVerified == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(senderId)
+        && isSignedIn()
+        && isValidGmailSender(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(existing().ownerId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'isActive', 'rotationOrder', 'otpsSent', 'otpsVerified', 'lastUsedAtMs', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(senderId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    match /otp_logs/{otpId} {
+      allow get: if isValidId(otpId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(otpId)
+        && isSignedIn()
+        && isValidOtpLog(incoming())
+        && incoming().id == otpId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/gmail_senders/$(incoming().senderId))
+        && get(/databases/$(database)/documents/gmail_senders/$(incoming().senderId)).data.ownerId == request.auth.uid;
+      allow update: if isValidId(otpId)
+        && isSignedIn()
+        && isValidOtpLog(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().senderId == existing().senderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(existing().ownerId)
+            && existing().status == 'sent'
+            && incoming().status in ['verified', 'expired']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(otpId) && isAdmin();
+    }
+
+    match /webhooks/{webhookId} {
+      allow get: if isValidId(webhookId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(webhookId)
+        && isSignedIn()
+        && isValidWebhookConfig(incoming())
+        && incoming().id == webhookId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(webhookId)
+        && isSignedIn()
+        && isValidWebhookConfig(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(existing().ownerId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['websiteUrl', 'lastStatus', 'lastResponseCode', 'lastTriggeredAtMs', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(webhookId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isAdmin() || (isSignedIn() && (existing().targetUid == 'all' || existing().targetUid == request.auth.uid)));
+      allow list: if isAdmin() || (isSignedIn() && (existing().targetUid == 'all' || existing().targetUid == request.auth.uid));
+      allow create: if isValidId(notificationId)
+        && isAdmin()
+        && isValidNotification(incoming())
+        && incoming().id == notificationId
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(notificationId) && isAdmin();
+    }
+
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isValidId(settingId)
+        && isAdmin()
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminRecord(incoming()) && incoming().uid == uid && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /admin_backup/{docId} {
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if false;
+      allow create, update: if isValidId(docId)
+        && isAdmin()
+        && isValidEncryptedBackup(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

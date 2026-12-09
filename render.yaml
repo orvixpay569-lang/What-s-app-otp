@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: smart-wp-otp
+    runtime: node
+    plan: starter            # disk needs a paid plan; free works for testing only (data resets on restart)
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: APP_URL
+        sync: false
+    disk:
+      name: smart-wp-data
+      mountPath: /opt/render/project/src/data   # users, logs and WhatsApp sessions live here
+      sizeGB: 1
