@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WA OTP Gateway</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--tx:#e8eefc;--mut:#8fa0c0;--g:#25d366}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:760px;margin:0 auto;padding:14px}h1{font-size:20px;margin:6px 0 14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0e1626;color:var(--tx);width:100%;margin:4px 0}
+button{background:var(--g);color:#06220f;border:0;font-weight:600;cursor:pointer}button.s{background:#22304a;color:var(--tx)}button.d{background:#5b1e27;color:#fff}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px}.tabs button{width:auto;white-space:nowrap}
+code,pre{background:#0e1626;border-radius:8px;padding:8px;display:block;overflow:auto;font-size:12.5px;word-break:break-all}
+.r{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.m{color:var(--mut);font-size:13px}.ok{color:var(--g)}.bad{color:#ff6b6b}img.qr{width:220px;background:#fff;padding:8px;border-radius:8px}
+.hide{display:none}
+</style></head><body><div class="w">
+<h1>💬 WhatsApp OTP Gateway</h1>
+<div id="auth" class="c">
+  <input id="n" placeholder="Name (signup only)"><input id="e" type="email" placeholder="Email">
+  <input id="p" type="password" placeholder="Password (6+ chars)">
+  <button onclick="login()">Login</button><button class="s" onclick="reg()">Create account</button>
+  <div id="am" class="bad"></div>
+</div>
+<div id="app" class="hide">
+  <div class="tabs" id="tabs"></div><div id="view"></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);let T=localStorage.t||'',U=null,tab='dash',poll=null;
+const api=async(u,o={})=>{const r=await fetch(u,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:o.body&&JSON.stringify(o.body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+async function auth(u,b){try{const j=await api(u,{method:'POST',body:b});T=j.token;localStorage.t=T;boot()}catch(e){$('#am').textContent=e.message}}
+const login=()=>auth('/api/auth/login',{email:$('#e').value,password:$('#p').value});
+const reg=()=>auth('/api/auth/register',{name:$('#n').value,email:$('#e').value,password:$('#p').value});
+function out(){localStorage.t='';location.reload()}
+async function boot(){try{U=await api('/api/me')}catch{return}
+  $('#auth').classList.add('hide');$('#app').classList.remove('hide');
+  const t=[['dash','Dashboard'],['wa','WhatsApp'],['logs','Logs'],['docs','API Docs']];if(U.role==='admin')t.push(['adm','Admin']);
+  $('#tabs').innerHTML=t.map(x=>`<button class="${x[0]==tab?'':'s'}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')+'<button class="s" onclick="out()">Logout</button>';
+  clearInterval(poll);const f={dash,wa,logs,docs,adm}[tab];await f();if(tab=='wa')poll=setInterval(wa,4000)}
+const go=t=>{tab=t;boot()};
+async function dash(){$('#view').innerHTML=`<div class="c"><b>${U.name||U.email}</b><div class="m">${U.email}</div>
+<p class="m">Your API key</p><code>${U.apiKey}</code><button class="s" onclick="rk()">Regenerate key</button></div>
+<div class="c"><b>Send test OTP</b><input id="tp" placeholder="919876543210 (country code, no +)">
+<button onclick="tsend()">Send OTP</button><input id="tc" placeholder="Enter received OTP"><button class="s" onclick="tver()">Verify</button><div id="tr" class="m"></div></div>`}
+async function rk(){if(confirm('Old key will stop working. Continue?')){U=await api('/api/me/regenerate-key',{method:'POST'});dash()}}
+async function tsend(){try{const j=await api('/api/otp/send',{method:'POST',body:{recipient:$('#tp').value}});$('#tr').innerHTML=`<span class="ok">Sent via ${j.senderUsed} in ${j.dispatchMs}ms</span>`}catch(e){$('#tr').innerHTML=`<span class="bad">${e.message}</span>`}}
+async function tver(){try{await api('/api/otp/verify',{method:'POST',body:{recipient:$('#tp').value,otp:$('#tc').value}});$('#tr').innerHTML='<span class="ok">Verified ✅</span>'}catch(e){$('#tr').innerHTML=`<span class="bad">${e.message}</span>`}}
+async function wa(){const l=await api('/api/senders');if(tab!='wa')return;
+  $('#view').innerHTML=`<div class="c"><b>Link a WhatsApp number</b><p class="m">Use a separate number, not your main one. Scan the QR from WhatsApp → Linked devices. Add 2+ numbers for rotation.</p>
+  <input id="st" placeholder="Label (e.g. Sender 1)"><button onclick="addS()">Add sender</button></div>`+
+  l.map(s=>`<div class="c"><div class="r"><b>${s.title}</b><span class="${s.ready?'ok':'bad'}">${s.ready?'● Connected':'○ Not connected'}</span></div>
+  ${s.phone?`<div class="m">+${s.phone} · sent ${s.sent} · verified ${s.verified}</div>`:''}
+  ${s.qr?`<img class="qr" src="${s.qr}"><div class="m">Scan to connect</div>`:''}
+  <button class="d" onclick="delS('${s.id}')">Remove</button></div>`).join('')}
+async function addS(){try{await api('/api/senders',{method:'POST',body:{title:$('#st').value||'WhatsApp'}});wa()}catch(e){alert(e.message)}}
+async function delS(i){if(confirm('Remove this sender?')){await api('/api/senders/'+i,{method:'DELETE'});wa()}}
+async function logs(){const l=await api('/api/logs');$('#view').innerHTML='<div class="c">'+(l.map(x=>`<div class="r"><div><b>${x.recipient}</b> <span class="m">${x.maskedCode} · ${x.campaign}</span><div class="m">${new Date(x.at).toLocaleString()} · via +${x.sender}</div></div><span class="${x.status=='failed'?'bad':'ok'}">${x.status}</span></div>`).join('')||'<span class="m">No OTPs yet</span>')+'</div>'}
+function docs(){const h=location.origin;$('#view').innerHTML=`<div class="c"><b>Send OTP</b><pre>curl -X POST ${h}/api/otp/send \\
+ -H "x-api-key: ${U.apiKey}" -H "Content-Type: application/json" \\
+ -d '{"recipient":"919876543210","digits":6,"expiry":"10m","campaignName":"MyApp"}'</pre>
+<b>Verify OTP</b><pre>curl -X POST ${h}/api/otp/verify \\
+ -H "x-api-key: ${U.apiKey}" -H "Content-Type: application/json" \\
+ -d '{"recipient":"919876543210","otp":"123456"}'</pre>
+<p class="m">digits: 4/5/6 · expiry: 10m, 30m, 1h, 10h, 24h · verify returns {"verified":true}</p></div>`}
+async function adm(){const j=await api('/api/admin/overview'),s=j.stats;
+  $('#view').innerHTML=`<div class="c"><b>Overview</b><div class="m">Users ${s.users} · Senders ${s.senders} (${s.connected} online) · OTPs ${s.otps} · Verified ${s.verified}</div></div><div class="c">`+
+  j.users.map(u=>`<div class="r"><div><b>${u.name||u.email}</b> <span class="m">${u.role}</span><div class="m">${u.email} · ${u.senders} senders · ${u.otps} OTPs</div></div>
+  ${u.role=='admin'?'':`<div><button class="s" style="width:auto" onclick="ust('${u.uid}','${u.status=='active'?'suspended':'active'}')">${u.status=='active'?'Suspend':'Activate'}</button>
+  <button class="d" style="width:auto" onclick="udel('${u.uid}')">Delete</button></div>`}</div>`).join('')+'</div>'}
+async function ust(i,s){await api(`/api/admin/users/${i}/status`,{method:'POST',body:{status:s}});adm()}
+async function udel(i){if(confirm('Delete user and their senders?')){await api('/api/admin/users/'+i,{method:'DELETE'});adm()}}
+if(T)boot();
+</script></body></html>
