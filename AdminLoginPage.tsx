@@ -16,8 +16,8 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
   onBackHome,
 }) => {
   const [needsSetup, setNeedsSetup] = useState(false);
-  const [expectedEmail, setExpectedEmail] = useState('pmirajmolla786@gmail.com');
-  const [email, setEmail] = useState('pmirajmolla786@gmail.com');
+  const [expectedEmail, setExpectedEmail] = useState('shivamkumar03965@gmail.com');
+  const [email, setEmail] = useState('shivamkumar03965@gmail.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState(true);
@@ -140,14 +140,14 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                Admin WhatsApp
+                Admin Email
               </label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="pmirajmolla786@gmail.com"
+                placeholder="shivamkumar03965@gmail.com"
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
             </div>

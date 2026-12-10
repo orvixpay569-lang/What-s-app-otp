@@ -163,7 +163,7 @@ print(res.json())`,
           <div className="lg:col-span-6 flex flex-col justify-between py-2">
             <div>
               <p className="text-xs font-semibold text-blue-700 mb-3 tracking-wide">
-                Multi-WhatsApp OTP Gateway · OAuth &amp; Pooled SMTP
+                WhatsApp OTP Gateway · QR &amp; Number Login
               </p>
               <h1
                 className="font-display font-extrabold tracking-tight text-slate-900 leading-[1.07]"
@@ -172,7 +172,7 @@ print(res.json())`,
                 Primary Inbox OTP delivery across rotating WhatsApp providers.
               </h1>
               <p className="mt-5 text-base text-slate-600 leading-relaxed max-w-xl">
-                Connect multiple WhatsApp accounts with Google OAuth or encrypted App Passwords, rotate
+                Connect multiple WhatsApp numbers with QR code or phone-number login, rotate
                 outbound traffic automatically across active nodes, and verify users via clean
                 templates, REST endpoints, and signed webhooks.
               </p>
@@ -199,7 +199,7 @@ print(res.json())`,
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
                 <span>Primary Inbox MIME headers</span>
                 <span aria-hidden="true">·</span>
-                <span>1-click Google OAuth &amp; App Passwords</span>
+                <span>QR code &amp; phone-number login</span>
                 <span aria-hidden="true">·</span>
                 <span>PHP, Node.js &amp; Python SDKs</span>
               </div>
@@ -230,7 +230,7 @@ print(res.json())`,
             <div className="text-2xl font-bold text-blue-700 tabular-nums font-display">
               &lt; 250ms
             </div>
-            <div className="mt-1 text-xs text-slate-600">Pooled SMTP &amp; WhatsApp API dispatch</div>
+            <div className="mt-1 text-xs text-slate-600">Multi-number WhatsApp dispatch</div>
           </div>
           <div className="bg-white p-6">
             <div className="text-2xl font-bold text-slate-900 tabular-nums font-display">
@@ -303,11 +303,10 @@ print(res.json())`,
                 <Mail className="w-4 h-4 text-blue-700" />
               </div>
               <h3 className="text-lg font-bold text-slate-900 font-display">
-                OAuth or App Password
+                QR or Phone Number
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Link Google accounts via 1-click WhatsApp OAuth permission or paste a 16-character
-                Google App Password protected with AES-256-GCM encryption.
+                Link WhatsApp numbers by scanning a QR code or entering a phone number. Sessions are stored securely in Firebase.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
@@ -322,11 +321,10 @@ print(res.json())`,
                 <ShieldCheck className="w-4 h-4 text-blue-700" />
               </div>
               <h3 className="text-lg font-bold text-slate-900 font-display">
-                5-Digit WhatsApp Signup OTP Gate
+                5-Digit Signup OTP Gate
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Toggle 5-digit WhatsApp verification on or off from your admin console using any
-                configured sender WhatsApp and App Password—no Telegram handle required.
+                Toggle 5-digit email verification for new signups on or off from your admin console.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
@@ -345,12 +343,10 @@ print(res.json())`,
                 <span>04. Primary Inbox Engineering</span>
               </div>
               <h3 className="text-xl font-bold text-white font-display">
-                Engineered to land in All Mail &amp; Primary Inbox
+                Instant delivery straight to WhatsApp
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Clean RFC-compliant multipart MIME formatting lets WhatsApp assign authentic
-                DKIM-aligned message IDs over persistent pooled TLS sockets—keeping verification
-                emails out of Spam and delivering codes rapidly.
+                Codes are sent over persistent WhatsApp sessions and rotate across your connected numbers, so verification messages reach users within seconds.
               </p>
             </div>
             <div className="sm:col-span-5 bg-black border border-slate-800 rounded-xl p-4 flex items-center justify-center">
@@ -365,113 +361,7 @@ print(res.json())`,
         </div>
       </section>
 
-      {/* Interactive 16-Theme Email Showcase */}
-      <section id="templates" className="max-w-7xl mx-auto px-6 py-14 border-t border-slate-200">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 font-display">
-              {EMAIL_THEMES.length} inbox-ready OTP email themes
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Each theme features its own OTP placement layout, writing style, and distinct Copy OTP
-              action button on both desktop and mobile inboxes.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 p-1 bg-slate-200/70 rounded-lg self-start">
-            <button
-              type="button"
-              onClick={() => setPreviewDevice('desktop')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                previewDevice === 'desktop'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Monitor className="w-3.5 h-3.5" />
-              <span>Desktop</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreviewDevice('mobile')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                previewDevice === 'mobile'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Smartphone className="w-3.5 h-3.5" />
-              <span>Mobile</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-200/70 rounded-lg mb-5">
-          {EMAIL_THEMES.map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              onClick={() => setPreviewTheme(theme.id)}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                previewTheme === theme.id
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: theme.accentHex }}
-              />
-              <span>{theme.name}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-          {/* Simulated Email Client Header Chrome */}
-          <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="space-y-0.5">
-              <div className="font-semibold text-slate-900">
-                {activeThemeMeta.sampleOtp} is your Merchant Checkout Verification code
-              </div>
-              <div className="text-slate-500">
-                From: <span className="font-medium text-slate-700">{settings.websiteName}</span>{' '}
-                &lt;auth@gmail.com&gt; · {activeThemeMeta.otpPlacement} ·{' '}
-                <span className="text-slate-700 font-medium">{activeThemeMeta.writingStyle}</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(activeThemeMeta.sampleOtp);
-                  setCopiedSdk(true);
-                  setTimeout(() => setCopiedSdk(false), 1600);
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs transition-colors ${activeThemeMeta.copyBtnClass}`}
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>
-                  {activeThemeMeta.copyBtnLabel} ({activeThemeMeta.sampleOtp})
-                </span>
-              </button>
-              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
-                Primary Inbox
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-slate-100 p-4 flex justify-center">
-            <iframe
-              title={`${previewTheme} OTP template preview`}
-              srcDoc={previewHtml}
-              className={`h-[400px] border-0 rounded-lg bg-white transition-all duration-200 ${
-                previewDevice === 'mobile' ? 'w-[375px] shadow-sm' : 'w-full'
-              }`}
-              sandbox=""
-            />
-          </div>
-        </div>
-      </section>
+      
 
       {/* Developer Integration Docs */}
       <section id="developers" className="max-w-7xl mx-auto px-6 py-14 border-t border-slate-200">
@@ -482,8 +372,7 @@ print(res.json())`,
             </h2>
             <p className="mt-3 text-sm text-slate-600 leading-relaxed">
               Authenticate every request with your <code className="font-mono">x-api-key</code>{' '}
-              header, specify campaign name, digit count (4, 5, or 6), expiry window (10m to 24h),
-              and email theme.
+              header, specify campaign name, digit count (4, 5, or 6) and expiry window (10m to 24h).
             </p>
             <div className="mt-6">
               <button

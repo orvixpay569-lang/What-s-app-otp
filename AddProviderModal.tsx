@@ -1,6 +1,130 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GmailSender } from './gateway';
 
+const COUNTRIES: [string, string][] = [
+  ['Afghanistan', '93'],
+  ['Albania', '355'],
+  ['Algeria', '213'],
+  ['Argentina', '54'],
+  ['Armenia', '374'],
+  ['Australia', '61'],
+  ['Austria', '43'],
+  ['Azerbaijan', '994'],
+  ['Bahrain', '973'],
+  ['Bangladesh', '880'],
+  ['Belarus', '375'],
+  ['Belgium', '32'],
+  ['Bolivia', '591'],
+  ['Bosnia', '387'],
+  ['Brazil', '55'],
+  ['Bulgaria', '359'],
+  ['Cambodia', '855'],
+  ['Cameroon', '237'],
+  ['Canada', '1'],
+  ['Chile', '56'],
+  ['China', '86'],
+  ['Colombia', '57'],
+  ['Costa Rica', '506'],
+  ['Croatia', '385'],
+  ['Cuba', '53'],
+  ['Cyprus', '357'],
+  ['Czechia', '420'],
+  ['Denmark', '45'],
+  ['Dominican Rep.', '1809'],
+  ['Ecuador', '593'],
+  ['Egypt', '20'],
+  ['El Salvador', '503'],
+  ['Estonia', '372'],
+  ['Ethiopia', '251'],
+  ['Finland', '358'],
+  ['France', '33'],
+  ['Georgia', '995'],
+  ['Germany', '49'],
+  ['Ghana', '233'],
+  ['Greece', '30'],
+  ['Guatemala', '502'],
+  ['Hong Kong', '852'],
+  ['Hungary', '36'],
+  ['Iceland', '354'],
+  ['India', '91'],
+  ['Indonesia', '62'],
+  ['Iran', '98'],
+  ['Iraq', '964'],
+  ['Ireland', '353'],
+  ['Israel', '972'],
+  ['Italy', '39'],
+  ['Ivory Coast', '225'],
+  ['Jamaica', '1876'],
+  ['Japan', '81'],
+  ['Jordan', '962'],
+  ['Kazakhstan', '7'],
+  ['Kenya', '254'],
+  ['Kuwait', '965'],
+  ['Kyrgyzstan', '996'],
+  ['Laos', '856'],
+  ['Latvia', '371'],
+  ['Lebanon', '961'],
+  ['Libya', '218'],
+  ['Lithuania', '370'],
+  ['Luxembourg', '352'],
+  ['Malaysia', '60'],
+  ['Maldives', '960'],
+  ['Mexico', '52'],
+  ['Moldova', '373'],
+  ['Mongolia', '976'],
+  ['Morocco', '212'],
+  ['Mozambique', '258'],
+  ['Myanmar', '95'],
+  ['Nepal', '977'],
+  ['Netherlands', '31'],
+  ['New Zealand', '64'],
+  ['Nigeria', '234'],
+  ['Norway', '47'],
+  ['Oman', '968'],
+  ['Pakistan', '92'],
+  ['Palestine', '970'],
+  ['Panama', '507'],
+  ['Paraguay', '595'],
+  ['Peru', '51'],
+  ['Philippines', '63'],
+  ['Poland', '48'],
+  ['Portugal', '351'],
+  ['Qatar', '974'],
+  ['Romania', '40'],
+  ['Russia', '7'],
+  ['Saudi Arabia', '966'],
+  ['Senegal', '221'],
+  ['Serbia', '381'],
+  ['Singapore', '65'],
+  ['Slovakia', '421'],
+  ['Slovenia', '386'],
+  ['South Africa', '27'],
+  ['South Korea', '82'],
+  ['Spain', '34'],
+  ['Sri Lanka', '94'],
+  ['Sudan', '249'],
+  ['Sweden', '46'],
+  ['Switzerland', '41'],
+  ['Syria', '963'],
+  ['Taiwan', '886'],
+  ['Tanzania', '255'],
+  ['Thailand', '66'],
+  ['Tunisia', '216'],
+  ['Turkey', '90'],
+  ['UAE', '971'],
+  ['Uganda', '256'],
+  ['UK', '44'],
+  ['Ukraine', '380'],
+  ['Uruguay', '598'],
+  ['USA', '1'],
+  ['Uzbekistan', '998'],
+  ['Venezuela', '58'],
+  ['Vietnam', '84'],
+  ['Yemen', '967'],
+  ['Zambia', '260'],
+  ['Zimbabwe', '263'],
+];
+
 interface Props {
   token: string;
   onClose: () => void;
@@ -19,6 +143,13 @@ export default function AddProviderModal({ token, onClose, onAdded }: Props) {
   const [mode, setMode] = useState<'qr' | 'pair'>('qr');
   const [title, setTitle] = useState('');
   const [phone, setPhone] = useState('');
+  const [dial, setDial] = useState('91');
+  const fullPhone = (() => {
+    const raw = phone.trim();
+    const d = raw.replace(/\D/g, '');
+    if (raw.startsWith('+') || raw.startsWith('00')) return d.replace(/^0+/, '');
+    return dial + d.replace(/^0+/, '');
+  })();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [providerId, setProviderId] = useState('');
@@ -55,7 +186,7 @@ export default function AddProviderModal({ token, onClose, onAdded }: Props) {
       const r = await fetch('/api/wa/providers', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ title, mode, phone }),
+        body: JSON.stringify({ title, mode, phone: fullPhone }),
       });
       const d = (await r.json()) as { sender?: GmailSender; error?: string };
       if (!r.ok || !d.sender) {
@@ -135,15 +266,31 @@ export default function AddProviderModal({ token, onClose, onAdded }: Props) {
             {mode === 'pair' && (
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  WhatsApp Number (with country code)
+                  WhatsApp Number (any country)
                 </label>
-                <input
-                  className={input}
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="919876543210"
-                />
+                <div className="flex gap-2">
+                  <select
+                    className={input + ' !w-36 shrink-0'}
+                    value={dial}
+                    onChange={(e) => setDial(e.target.value)}
+                  >
+                    {COUNTRIES.map(([n, d]) => (
+                      <option key={n} value={d}>
+                        {n} (+{d})
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    className={input}
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="98765 43210"
+                  />
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Will link: +{fullPhone || '...'} (or type full number starting with +)
+                </p>
               </div>
             )}
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -153,7 +300,7 @@ export default function AddProviderModal({ token, onClose, onAdded }: Props) {
             <button
               type="button"
               onClick={start}
-              disabled={busy || (mode === 'pair' && phone.replace(/\D/g, '').length < 8)}
+              disabled={busy || (mode === 'pair' && fullPhone.length < 8)}
               className="w-full py-2.5 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg"
             >
               {busy ? 'Starting...' : mode === 'qr' ? 'Generate QR Code' : 'Get Pairing Code'}
@@ -182,7 +329,7 @@ export default function AddProviderModal({ token, onClose, onAdded }: Props) {
                   {status.pairingCode}
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  On +{phone.replace(/\D/g, '')}: WhatsApp &rarr; Linked devices &rarr; Link a
+                  On +{fullPhone}: WhatsApp &rarr; Linked devices &rarr; Link a
                   device &rarr; <b>Link with phone number instead</b> &rarr; enter this code.
                 </p>
               </>

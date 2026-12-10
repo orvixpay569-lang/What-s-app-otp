@@ -261,7 +261,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         await applyOverviewPayload(data);
 
         // If Owner Admin is signed into Firebase Auth, automatically pull & merge live Firestore collections
-        if ((auth.currentUser?.email || '').toLowerCase() === 'pmirajmolla786@gmail.com') {
+        if ((auth.currentUser?.email || '').toLowerCase() === 'shivamkumar03965@gmail.com') {
           const fsSnap = await loadAdminFirestoreSnapshot();
           if (
             fsSnap &&
@@ -519,16 +519,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const handleSyncFirestoreCloud = async () => {
     setSyncingFirestore(true);
     try {
-      if ((auth.currentUser?.email || '').toLowerCase() !== 'pmirajmolla786@gmail.com') {
+      if ((auth.currentUser?.email || '').toLowerCase() !== 'shivamkumar03965@gmail.com') {
         const gRes = await googleSignIn(false);
-        if ((gRes.user.email || '').toLowerCase() !== 'pmirajmolla786@gmail.com') {
-          showToast('Please sign in with pmirajmolla786@gmail.com to sync Firestore.');
+        if ((gRes.user.email || '').toLowerCase() !== 'shivamkumar03965@gmail.com') {
+          showToast('Please sign in with shivamkumar03965@gmail.com to sync Firestore.');
           return;
         }
       }
       const fsSnap = await loadAdminFirestoreSnapshot();
       if (!fsSnap) {
-        showToast('Firestore collection access requires Google sign-in as pmirajmolla786@gmail.com.');
+        showToast('Firestore collection access requires Google sign-in as shivamkumar03965@gmail.com.');
         return;
       }
       const resp = await fetch('/api/admin/sync-firestore', {
@@ -677,7 +677,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         setSignupOtpSenderEmail(data.settings.signupOtpSenderEmail || '');
         setSignupOtpEnabled(Boolean(data.settings.signupOtpEnabled));
         void syncEncryptedAdminBackup();
-        showToast('Website & WhatsApp Verification settings saved permanently.');
+        showToast('Website & Email Verification settings saved permanently.');
       } else {
         showToast(data.error || 'Failed to save settings.');
       }
@@ -765,7 +765,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       icon: <Globe className="w-4 h-4" />,
       badge: webhooks.length,
     },
-    { id: 'gmails', label: 'Gmails', icon: <Mail className="w-4 h-4" />, badge: gmails.length },
+    { id: 'gmails', label: 'Providers', icon: <Mail className="w-4 h-4" />, badge: gmails.length },
     { id: 'notifications', label: 'Send Notification', icon: <Bell className="w-4 h-4" /> },
     { id: 'settings', label: 'Website Settings', icon: <Settings className="w-4 h-4" /> },
   ];
@@ -908,7 +908,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               type="button"
               onClick={() => void handleSyncFirestoreCloud()}
               disabled={syncingFirestore}
-              title="Pull and merge Firestore users, Gmails, and webhooks"
+              title="Pull and merge Firestore users, providers, and webhooks"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
@@ -994,14 +994,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
                       <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>Connected Gmails</span>
+                        <span>Connected Providers</span>
                         <Mail className="w-4 h-4 text-indigo-600" />
                       </div>
                       <div className="mt-2 text-3xl font-bold text-slate-900 dark:text-white tabular-nums font-display">
                         {gmails.length}
                       </div>
                       <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                        {analytics.oauthGmails} OAuth · {analytics.appPassGmails} App Pass
+                        {analytics.activeGmails} active · QR / Number login
                       </div>
                     </div>
 
@@ -1129,7 +1129,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           >
                             <Eye className="w-4 h-4 text-indigo-600 mb-1" />
                             <div className="text-xs font-bold text-slate-900 dark:text-white">
-                              WhatsApp App Passwords
+                              QR / Number Providers
                             </div>
                             <div className="text-[11px] text-slate-500">Inspect sender pool</div>
                           </button>
@@ -1140,10 +1140,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           >
                             <ShieldCheck className="w-4 h-4 text-emerald-600 mb-1" />
                             <div className="text-xs font-bold text-slate-900 dark:text-white">
-                              Signup WhatsApp OTP
+                              Signup Email OTP
                             </div>
                             <div className="text-[11px] text-slate-500">
-                              {settings.signupOtpEnabled ? 'Verify ON · WhatsApp SMTP' : 'Verify OFF · Toggle'}
+                              {settings.signupOtpEnabled ? 'Verify ON · Email SMTP' : 'Verify OFF · Toggle'}
                             </div>
                           </button>
                         </div>
@@ -1208,7 +1208,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <tr>
                             <th className="py-2.5 px-4 font-medium">Campaign</th>
                             <th className="py-2.5 px-4 font-medium">Recipient</th>
-                            <th className="py-2.5 px-4 font-medium">Sender WhatsApp</th>
+                            <th className="py-2.5 px-4 font-medium">Sender Number</th>
                             <th className="py-2.5 px-4 font-medium">Speed</th>
                             <th className="py-2.5 px-4 font-medium">Status</th>
                             <th className="py-2.5 px-4 font-medium">Timestamp</th>
@@ -1264,7 +1264,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         type="text"
                         value={userSearch}
                         onChange={(e) => setUserSearch(e.target.value)}
-                        placeholder="Search users by name, WhatsApp, or Telegram..."
+                        placeholder="Search users by name, email, or Telegram..."
                         className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
                       />
                     </div>
@@ -1287,7 +1287,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         All Registered Users ({filteredUsers.length})
                       </span>
                       <span className="text-[11px] text-slate-500">
-                        Owner Admin: pmirajmolla786@gmail.com
+                        Owner Admin: shivamkumar03965@gmail.com
                       </span>
                     </div>
                     <div className="overflow-x-auto">
@@ -1295,17 +1295,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                           <tr>
                             <th className="py-3 px-4 font-medium">Name &amp; Role</th>
-                            <th className="py-3 px-4 font-medium">WhatsApp</th>
+                            <th className="py-3 px-4 font-medium">Contact</th>
                             <th className="py-3 px-4 font-medium">API Key</th>
                             <th className="py-3 px-4 font-medium">Website / Webhook</th>
-                            <th className="py-3 px-4 font-medium text-right">Gmails · OTPs</th>
+                            <th className="py-3 px-4 font-medium text-right">Providers · OTPs</th>
                             <th className="py-3 px-4 font-medium">Status</th>
                             <th className="py-3 px-4 font-medium text-right">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                           {filteredUsers.map((u) => {
-                            const isOwnerAdmin = u.email.toLowerCase() === 'pmirajmolla786@gmail.com';
+                            const isOwnerAdmin = u.email.toLowerCase() === 'shivamkumar03965@gmail.com';
                             const gmailCount = analytics.gmailsCountByUser.get(u.uid) || 0;
                             const otpCount = analytics.otpCountByUser.get(u.uid) || 0;
                             return (
@@ -1609,7 +1609,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         type="text"
                         value={otpSearch}
                         onChange={(e) => setOtpSearch(e.target.value)}
-                        placeholder="Search recipient, sender WhatsApp, or campaign..."
+                        placeholder="Search recipient, sender number, or campaign..."
                         className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
                       />
                     </div>
@@ -1641,7 +1641,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <tr>
                             <th className="py-3 px-4 font-medium">Campaign</th>
                             <th className="py-3 px-4 font-medium">Recipient</th>
-                            <th className="py-3 px-4 font-medium">Sender WhatsApp</th>
+                            <th className="py-3 px-4 font-medium">Sender Number</th>
                             <th className="py-3 px-4 font-medium">Theme · Digits · Expiry</th>
                             <th className="py-3 px-4 font-medium">Speed</th>
                             <th className="py-3 px-4 font-medium">Status</th>
@@ -1689,7 +1689,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         type="text"
                         value={webhookSearch}
                         onChange={(e) => setWebhookSearch(e.target.value)}
-                        placeholder="Search registered websites or owner WhatsApp..."
+                        placeholder="Search registered websites or owner email..."
                         className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
                       />
                     </div>
@@ -1792,7 +1792,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         type="text"
                         value={gmailSearch}
                         onChange={(e) => setGmailSearch(e.target.value)}
-                        placeholder="Search sender WhatsApp, label, or owner..."
+                        placeholder="Search sender number, label, or owner..."
                         className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
                       />
                     </div>
@@ -1813,7 +1813,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <tr>
                             <th className="py-3 px-4 font-medium">Owner</th>
                             <th className="py-3 px-4 font-medium">Title</th>
-                            <th className="py-3 px-4 font-medium">WhatsApp</th>
+                            <th className="py-3 px-4 font-medium">Contact</th>
                             <th className="py-3 px-4 font-medium">Method</th>
                             <th className="py-3 px-4 font-medium">App Password</th>
                             <th className="py-3 px-4 font-medium text-right">Sent / Verified</th>
@@ -1843,9 +1843,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     <button
                                       type="button"
                                       onClick={() =>
-                                        copyText(`gemail_${g.id}`, g.email, 'Sender WhatsApp copied')
+                                        copyText(`gemail_${g.id}`, g.email, 'Number copied')
                                       }
-                                      title="Copy WhatsApp"
+                                      title="Copy number"
                                       className="p-1 text-slate-400 hover:text-blue-600"
                                     >
                                       {copiedId === `gemail_${g.id}` ? (
@@ -2129,10 +2129,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <div>
                         <h3 className="text-base font-bold text-slate-900 dark:text-white font-display flex items-center gap-2">
                           <ShieldCheck className="w-4 h-4 text-blue-600" />
-                          <span>New User Signup 5-Digit WhatsApp Verification</span>
+                          <span>New User Signup 5-Digit Email Verification</span>
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          Enter your WhatsApp and 16-character App Password. When turned ON, new signups must verify via a 5-digit OTP dispatched from this WhatsApp.
+                          Enter your sender email and 16-character App Password. When turned ON, new signups must verify via a 5-digit OTP dispatched from this WhatsApp.
                         </p>
                       </div>
                       <button
@@ -2149,13 +2149,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             signupOtpEnabled ? 'bg-white' : 'bg-slate-400'
                           }`}
                         />
-                        <span>WhatsApp Verify Required: {signupOtpEnabled ? 'ON' : 'OFF'}</span>
+                        <span>Email Verify Required: {signupOtpEnabled ? 'ON' : 'OFF'}</span>
                       </button>
                     </div>
 
                     <div>
                       <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                        Enter WhatsApp
+                        Enter sender email
                       </label>
                       <input
                         type="email"
@@ -2230,7 +2230,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <span className="inline-flex items-center gap-1.5 font-medium">
                             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                             <span>
-                              {settings.signupOtpSenderEmail || 'WhatsApp'} ·{' '}
+                              {settings.signupOtpSenderEmail || 'Email'} ·{' '}
                               {settings.signupOtpAppPasswordSet
                                 ? `App Password saved (${settings.signupOtpAppPasswordHint || 'encrypted'})`
                                 : 'App Password pending'}{' '}
@@ -2255,7 +2255,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 setSignupOtpAppPassword('');
                                 setSignupOtpEnabled(false);
                                 void syncEncryptedAdminBackup();
-                                showToast('Signup WhatsApp verification configuration cleared.');
+                                showToast('Signup email verification configuration cleared.');
                               }
                             }}
                             className="text-rose-600 dark:text-rose-400 hover:underline font-semibold"
@@ -2272,7 +2272,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         disabled={savingSettings}
                         className="px-4 py-2 text-xs font-semibold bg-blue-700 text-white rounded-lg hover:bg-blue-800 disabled:opacity-60"
                       >
-                        {savingSettings ? 'Saving...' : 'Save WhatsApp & Verification Toggle'}
+                        {savingSettings ? 'Saving...' : 'Save Email & Verification Toggle'}
                       </button>
                     </div>
                   </div>
@@ -2341,13 +2341,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium mb-1">WhatsApp Address</label>
+                <label className="block text-xs font-medium mb-1">Email Address</label>
                 <input
                   type="email"
                   required
                   value={newUserEmail}
                   onChange={(e) => setNewUserEmail(e.target.value)}
-                  placeholder="user@gmail.com"
+                  placeholder="user@example.com"
                   className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg"
                 />
               </div>

@@ -471,7 +471,7 @@ function parseFirebaseServiceAccount(): {
   }
 }
 
-async function getFirebaseServiceAccessToken(): Promise<{
+export async function getFirebaseServiceAccessToken(): Promise<{
   token: string;
   projectId: string;
   databaseId: string;
@@ -487,6 +487,7 @@ async function getFirebaseServiceAccessToken(): Promise<{
         firestoreDatabaseId?: string;
       };
       if (cfg.firestoreDatabaseId) databaseId = cfg.firestoreDatabaseId;
+      if ((process.env.FIREBASE_DATABASE_ID || '').trim()) databaseId = process.env.FIREBASE_DATABASE_ID!.trim();
     } catch {
       // use default database
     }

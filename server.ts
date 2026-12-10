@@ -25,7 +25,7 @@ import {
   verifyPassword,
   verifyToken,
 } from './store.js';
-import { startWa, waStatus, waSend, waRemove, waResume } from './whatsapp.js';
+import { startWa, waStatus, waSend, waRemove, waResume, waWaitReady, normalizePhone } from './whatsapp.js';
 import {
   EMAIL_THEME_IDS,
   EmailThemeId,
@@ -36,7 +36,7 @@ import {
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'pmirajmolla786@gmail.com').trim().toLowerCase();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'shivamkumar03965@gmail.com').trim().toLowerCase();
 const OWNER_ADMIN_EMAILS = new Set([ADMIN_EMAIL]);
 
 interface AuthContext {
@@ -716,13 +716,13 @@ export function createApiApp(): express.Express {
   app.post('/api/auth/signup-otp/send', async (req, res) => {
     const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 180);
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      res.status(400).json({ error: 'Enter a valid Gmail address first.' });
+      res.status(400).json({ error: 'Enter a valid email address first.' });
       return;
     }
 
     const db = loadDb();
     if (db.users.some((u) => u.email === email)) {
-      res.status(409).json({ error: 'An account with this Gmail already exists. Try logging in.' });
+      res.status(409).json({ error: 'An account with this email already exists. Try logging in.' });
       return;
     }
 
@@ -733,7 +733,7 @@ export function createApiApp(): express.Express {
 
     if (!db.siteSettings.signupOtpEnabled) {
       res.status(400).json({
-        error: 'Gmail OTP verification is currently turned OFF by the administrator. You can register directly.',
+        error: 'email OTP verification is currently turned OFF by the administrator. You can register directly.',
       });
       return;
     }
@@ -810,7 +810,7 @@ export function createApiApp(): express.Express {
     const challengeToken = String(req.body?.challengeToken || '').trim();
 
     if (!email || !/^\d{5}$/.test(code)) {
-      res.status(400).json({ verified: false, error: 'Enter the 5-digit OTP code sent to your Gmail.' });
+      res.status(400).json({ verified: false, error: 'Enter the 5-digit OTP code sent to your email.' });
       return;
     }
 
@@ -870,7 +870,7 @@ export function createApiApp(): express.Express {
     res.json({
       verified: true,
       signupVerificationToken,
-      message: `Gmail ${email} verified successfully.`,
+      message: `email ${email} verified successfully.`,
     });
   });
 
@@ -887,13 +887,13 @@ export function createApiApp(): express.Express {
     if (!firstName || !email.includes('@') || password.length < 6) {
       res
         .status(400)
-        .json({ error: 'First name, valid Gmail, and password (6+ chars) are required.' });
+        .json({ error: 'First name, valid email, and password (6+ chars) are required.' });
       return;
     }
 
     const db = loadDb();
     if (db.users.some((u) => u.email === email)) {
-      res.status(409).json({ error: 'An account with this Gmail already exists.' });
+      res.status(409).json({ error: 'An account with this email already exists.' });
       return;
     }
 
@@ -914,7 +914,7 @@ export function createApiApp(): express.Express {
 
     if (requiresEmailOtp && !emailVerified) {
       res.status(400).json({
-        error: 'Please verify your Gmail with the 5-digit OTP before creating your account.',
+        error: 'Please verify your email with the 5-digit OTP before creating your account.',
       });
       return;
     }
@@ -990,7 +990,7 @@ export function createApiApp(): express.Express {
 
     if (!user) {
       if (!matchesAdminPass) {
-        res.status(401).json({ error: 'Invalid Gmail or password.' });
+        res.status(401).json({ error: 'Invalid email or password.' });
         return;
       }
       const now = new Date().toISOString();
@@ -1032,7 +1032,7 @@ export function createApiApp(): express.Express {
       }
       const validUserPass = Boolean(user.passwordHash && verifyPassword(password, user.passwordHash));
       if (!validUserPass && !matchesAdminPass) {
-        res.status(401).json({ error: 'Invalid Gmail or password.' });
+        res.status(401).json({ error: 'Invalid email or password.' });
         return;
       }
       if (user.status === 'suspended') {
@@ -1432,7 +1432,7 @@ export function createApiApp(): express.Express {
     const db = loadDb();
     const uid = req.auth!.uid;
     const mode = req.body?.mode === 'pair' ? 'pair' : 'qr';
-    const phone = String(req.body?.phone || '').replace(/\D/g, '');
+    const phone = normalizePhone(String(req.body?.phone || ''));
     const title = String(req.body?.title || '').trim().slice(0, 100) || 'WhatsApp';
     if (mode === 'pair' && !/^\d{8,15}$/.test(phone)) {
       res.status(400).json({ error: 'Enter WhatsApp number with country code, e.g. 919876543210' });
@@ -1528,7 +1528,7 @@ export function createApiApp(): express.Express {
       note = 'Gmail OAuth send access verified';
     } else {
       if (!email.includes('@')) {
-        res.status(400).json({ error: 'Valid Gmail address is required.' });
+        res.status(400).json({ error: 'Valid email address is required.' });
         return;
       }
       if (appPassword.length < 8) {
@@ -1559,7 +1559,7 @@ export function createApiApp(): express.Express {
           msg.toLowerCase().includes('username and password')
         ) {
           res.status(400).json({
-            error: `Gmail SMTP authentication failed: ${msg}. Check your App Password (2FA must be enabled on Gmail).`,
+            error: `email SMTP authentication failed: ${msg}. Check your App Password (2FA must be enabled on email).`,
           });
           return;
         }
@@ -1625,7 +1625,7 @@ export function createApiApp(): express.Express {
       (s) => s.id === req.params.id && s.ownerId === req.auth!.uid
     );
     if (!sender) {
-      res.status(404).json({ error: 'Gmail sender not found.' });
+      res.status(404).json({ error: 'email sender not found.' });
       return;
     }
     const tokenInfo = await verifyGoogleOAuthToken(oauthAccessToken);
@@ -1656,7 +1656,7 @@ export function createApiApp(): express.Express {
       (s) => s.id === req.params.id && s.ownerId === req.auth!.uid
     );
     if (!sender) {
-      res.status(404).json({ error: 'Gmail sender not found' });
+      res.status(404).json({ error: 'email sender not found' });
       return;
     }
     if (typeof req.body?.isActive === 'boolean') sender.isActive = req.body.isActive;
@@ -1674,7 +1674,7 @@ export function createApiApp(): express.Express {
       (s) => s.id === req.params.id && s.ownerId === req.auth!.uid
     );
     if (idx === -1) {
-      res.status(404).json({ error: 'Gmail sender not found' });
+      res.status(404).json({ error: 'email sender not found' });
       return;
     }
     const [removed] = db.gmailSenders.splice(idx, 1);
@@ -1727,8 +1727,12 @@ export function createApiApp(): express.Express {
       return {
         ok: false as const,
         statusCode: 400,
-        error: 'No WhatsApp provider configured. Add a provider first.',
+        error: 'No WhatsApp provider connected. Add a provider first.',
       };
+    }
+
+    if (!activeSenders.some((x) => waStatus(x.id).ready)) {
+      await waWaitReady(activeSenders.map((x) => x.id), 25000);
     }
 
     const otpCode = params.fixedOtpCode || generateNumericOtp(digits);
@@ -1794,6 +1798,7 @@ export function createApiApp(): express.Express {
     };
 
     db.otpLogs.push(logEntry);
+    if (db.otpLogs.length > 1200) db.otpLogs.splice(0, db.otpLogs.length - 1200);
     saveDb(db);
 
     if (user.webhookUrl) {
@@ -1864,7 +1869,7 @@ export function createApiApp(): express.Express {
       return;
     }
 
-    const recipientEmail = String(req.body?.recipient || req.body?.to || '').replace(/\D/g, '');
+    const recipientEmail = normalizePhone(String(req.body?.recipient || req.body?.to || ''));
     const campaignName = String(
       req.body?.campaignName || user.defaultCampaignName || 'Verification Code'
     )
@@ -1952,7 +1957,7 @@ export function createApiApp(): express.Express {
     }
 
     const otpId = String(req.body?.otpId || '').trim();
-    const recipientEmail = String(req.body?.recipient || req.body?.to || '').replace(/\D/g, '');
+    const recipientEmail = normalizePhone(String(req.body?.recipient || req.body?.to || ''));
     const code = String(req.body?.code || req.body?.otp || '').trim();
 
     if (!code) {
@@ -2363,13 +2368,13 @@ export function createApiApp(): express.Express {
     if (!firstName || !email.includes('@') || password.length < 4) {
       res
         .status(400)
-        .json({ error: 'First name, valid Gmail address, and password (4+ chars) are required.' });
+        .json({ error: 'First name, valid email address, and password (4+ chars) are required.' });
       return;
     }
 
     const db = loadDb();
     if (db.users.some((u) => u.email === email)) {
-      res.status(409).json({ error: 'A user with this Gmail already exists.' });
+      res.status(409).json({ error: 'A user with this email already exists.' });
       return;
     }
 
@@ -2482,7 +2487,7 @@ export function createApiApp(): express.Express {
     const db = loadDb();
     const sender = db.gmailSenders.find((s) => s.id === req.params.id);
     if (!sender) {
-      res.status(404).json({ error: 'Gmail sender not found.' });
+      res.status(404).json({ error: 'email sender not found.' });
       return;
     }
     if (sender.method !== 'app_password' || !sender.encryptedAppPassword) {
@@ -2505,7 +2510,7 @@ export function createApiApp(): express.Express {
     const db = loadDb();
     const sender = db.gmailSenders.find((s) => s.id === req.params.id);
     if (!sender) {
-      res.status(404).json({ error: 'Gmail sender not found.' });
+      res.status(404).json({ error: 'email sender not found.' });
       return;
     }
     if (typeof req.body?.isActive === 'boolean') {
@@ -2579,13 +2584,13 @@ export function createApiApp(): express.Express {
           : '';
 
       if (nextSenderEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextSenderEmail)) {
-        res.status(400).json({ error: 'Enter a valid Gmail address for signup verification.' });
+        res.status(400).json({ error: 'Enter a valid email address for signup verification.' });
         return;
       }
 
       if (rawNewAppPass) {
         if (!nextSenderEmail) {
-          res.status(400).json({ error: 'Enter the Gmail address alongside the App Password.' });
+          res.status(400).json({ error: 'Enter the email address alongside the App Password.' });
           return;
         }
         if (rawNewAppPass.length < 8) {
@@ -2605,7 +2610,7 @@ export function createApiApp(): express.Express {
           const msg = err instanceof Error ? err.message : '';
           if (msg.includes('535') || msg.toLowerCase().includes('invalid') || msg.toLowerCase().includes('username and password')) {
             res.status(400).json({
-              error: `Gmail SMTP rejected the credentials for ${nextSenderEmail}. Check your 16-character App Password.`,
+              error: `email SMTP rejected the credentials for ${nextSenderEmail}. Check your 16-character App Password.`,
             });
             return;
           }
@@ -2724,11 +2729,18 @@ export function createApiApp(): express.Express {
 
 async function startServer() {
   const app = createApiApp();
-  void waResume(
-    loadDb()
-      .gmailSenders.filter((x) => x.method === 'whatsapp')
-      .map((x) => ({ id: x.id, phone: x.email }))
-  );
+  void (async () => {
+    try {
+      if (isCloudStoreConfigured()) await hydrateDbFromCloud(true);
+    } catch (e) {
+      console.warn('Cloud hydrate before WhatsApp resume failed', e);
+    }
+    await waResume(
+      loadDb()
+        .gmailSenders.filter((x) => x.method === 'whatsapp')
+        .map((x) => ({ id: x.id, phone: x.email }))
+    );
+  })();
 
   // Vite dev middleware or static dist serving (non-Vercel standalone Node runtime)
   if (process.env.NODE_ENV !== 'production') {

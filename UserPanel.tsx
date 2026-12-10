@@ -696,7 +696,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
         !resp.ok &&
         (resp.status === 401 ||
           resp.status === 404 ||
-          (data.error || '').toLowerCase().includes('no active gmail'))
+          (data.error || '').toLowerCase().includes('no whatsapp provider'))
       ) {
         const restoredSenders = await restoreUserFromSealedBackup();
         if (restoredSenders && restoredSenders.length > 0) {
@@ -731,7 +731,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       if (typeof data.dispatchMs === 'number') setLastDispatchMs(data.dispatchMs);
 
       if (!resp.ok || !data.success) {
-        setOtpError(data.error || 'Failed to dispatch OTP email.');
+        setOtpError(data.error || 'Failed to dispatch OTP.');
         return;
       }
       void syncEncryptedUserBackup();
@@ -955,9 +955,8 @@ print(res.json())`,
   const navItems: { id: UserTab; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'apis', label: 'APIs', icon: <Code2 className="w-4 h-4" /> },
-    { id: 'gmails', label: 'Gmails', icon: <Mail className="w-4 h-4" /> },
+    { id: 'gmails', label: 'Providers', icon: <Mail className="w-4 h-4" /> },
     { id: 'otps', label: 'OTP Management', icon: <KeyRound className="w-4 h-4" /> },
-    { id: 'themes', label: 'Themes', icon: <Palette className="w-4 h-4" /> },
     { id: 'profile', label: 'Profile', icon: <UserIcon className="w-4 h-4" /> },
   ];
 
@@ -1168,7 +1167,7 @@ print(res.json())`,
                   </div>
                 </div>
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                  <div className="text-xs text-slate-500 dark:text-slate-400">Active Gmails</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Active Providers</div>
                   <div className="mt-2 text-3xl font-bold text-slate-900 dark:text-white tabular-nums font-display">
                     {activeSendersCount}
                   </div>
@@ -1213,7 +1212,7 @@ print(res.json())`,
                           <tr>
                             <th className="py-2.5 px-4 font-medium">Campaign</th>
                             <th className="py-2.5 px-4 font-medium">Recipient</th>
-                            <th className="py-2.5 px-4 font-medium">Sender WhatsApp</th>
+                            <th className="py-2.5 px-4 font-medium">Sender Number</th>
                             <th className="py-2.5 px-4 font-medium">Status</th>
                           </tr>
                         </thead>
@@ -1474,7 +1473,7 @@ print(res.json())`,
                     Connected WhatsApp Providers &amp; Round-Robin Pool
                   </h2>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    Connect multiple WhatsApp accounts via Google OAuth or App Passwords. When 2 or
+                    Connect multiple WhatsApp numbers via QR code or phone number. When 2 or
                     more are active, OTPs rotate sequentially (1st → 2nd → 3rd).
                   </p>
                 </div>
@@ -1506,7 +1505,7 @@ print(res.json())`,
                     }}
                     className="px-4 py-2 text-xs font-semibold bg-blue-700 text-white rounded-lg hover:bg-blue-800"
                   >
-                    Connect First WhatsApp
+                    Connect First Provider
                   </button>
                 </div>
               ) : (
@@ -1517,7 +1516,7 @@ print(res.json())`,
                         <tr>
                           <th className="py-3 px-4 font-medium">Order</th>
                           <th className="py-3 px-4 font-medium">Title</th>
-                          <th className="py-3 px-4 font-medium">WhatsApp Address</th>
+                          <th className="py-3 px-4 font-medium">WhatsApp Number</th>
                           <th className="py-3 px-4 font-medium">Method &amp; Token</th>
                           <th className="py-3 px-4 font-medium text-right">OTPs Sent</th>
                           <th className="py-3 px-4 font-medium text-right">OTPs Verified</th>
@@ -1623,7 +1622,7 @@ print(res.json())`,
                   </span>
                   {activeQueueSenders.length === 0 ? (
                     <span className="text-amber-600 dark:text-amber-400">
-                      No active WhatsApp providers — add one in Gmails tab.
+                      No active WhatsApp providers — add one in Providers tab.
                     </span>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
@@ -1822,7 +1821,7 @@ print(res.json())`,
                     Verify OTP
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
-                    Validate an active OTP code received in the recipient inbox.
+                    Validate an active OTP code received on WhatsApp.
                   </p>
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
@@ -1881,7 +1880,7 @@ print(res.json())`,
                     </button>
                   </div>
                   <iframe
-                    title="Dispatched OTP email"
+                    title="Dispatched OTP message"
                     srcDoc={lastPreviewHtml}
                     className="w-full h-72 border-0"
                     sandbox=""
@@ -1949,7 +1948,7 @@ print(res.json())`,
                       <tr>
                         <th className="py-3 px-4 font-medium">Campaign &amp; Delivery</th>
                         <th className="py-3 px-4 font-medium">Recipient</th>
-                        <th className="py-3 px-4 font-medium">Sender WhatsApp</th>
+                        <th className="py-3 px-4 font-medium">Sender Number</th>
                         <th className="py-3 px-4 font-medium">Specs</th>
                         <th className="py-3 px-4 font-medium">Sent At</th>
                         <th className="py-3 px-4 font-medium">Status</th>
@@ -2277,7 +2276,7 @@ print(res.json())`,
                         <button
                           type="button"
                           onClick={() => setExpandedThemeId(item.id)}
-                          title="Expand full inbox preview"
+                          title="Expand full message preview"
                           className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
                         >
                           <Maximize2 className="w-3.5 h-3.5" />
@@ -2479,7 +2478,7 @@ print(res.json())`,
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">WhatsApp Address</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">Email Address</div>
                     <div className="mt-1 font-mono text-slate-900 dark:text-white">{user.email}</div>
                   </div>
                   <div>
@@ -2564,7 +2563,7 @@ print(res.json())`,
                       Account Login Password (Optional)
                     </label>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Set or update a password to sign in using WhatsApp + Password in addition to Google Sign-In.
+                      Set or update a password to sign in using Email + Password in addition to Google Sign-In.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2 max-w-md">

@@ -32,7 +32,7 @@ function resolveRouteFromPath(pathname: string): ViewRoute {
   return { name: 'landing' };
 }
 
-const OWNER_ADMIN_EMAILS = new Set(['pmirajmolla786@gmail.com']);
+const OWNER_ADMIN_EMAILS = new Set(['shivamkumar03965@gmail.com']);
 
 const DEFAULT_SETTINGS: SiteSettings = {
   websiteName: 'Smart WP OTP',
@@ -51,7 +51,7 @@ export default function App() {
   const [userToken, setUserToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserAccount | null>(null);
   const [adminToken, setAdminToken] = useState<string | null>(null);
-  const [adminEmail, setAdminEmail] = useState<string>('pmirajmolla786@gmail.com');
+  const [adminEmail, setAdminEmail] = useState<string>('shivamkumar03965@gmail.com');
 
   const navigate = (nextRoute: ViewRoute, urlPath: string) => {
     window.history.pushState({}, '', urlPath);
@@ -93,7 +93,7 @@ export default function App() {
         if (data && data.websiteName) {
           loadedSettings = data;
           setSettings(data);
-          document.title = `${data.websiteName} — Gmail OTP Gateway`;
+          document.title = `${data.websiteName} — WhatsApp OTP Gateway`;
         }
       })
       .catch(() => {});
@@ -170,7 +170,7 @@ export default function App() {
                     if (restored.settings) {
                       loadedSettings = restored.settings;
                       setSettings(restored.settings);
-                      document.title = `${restored.settings.websiteName} — Gmail OTP Gateway`;
+                      document.title = `${restored.settings.websiteName} — WhatsApp OTP Gateway`;
                     }
                   }
                 }
@@ -213,7 +213,7 @@ export default function App() {
               const restored = (await restoreResp.json()) as { settings?: SiteSettings };
               if (restored.settings) {
                 setSettings(restored.settings);
-                document.title = `${restored.settings.websiteName} — Gmail OTP Gateway`;
+                document.title = `${restored.settings.websiteName} — WhatsApp OTP Gateway`;
               }
             }
           }
@@ -299,7 +299,7 @@ export default function App() {
           settings={settings}
           onSettingsUpdated={(next) => {
             setSettings(next);
-            document.title = `${next.websiteName} — Gmail OTP Gateway`;
+            document.title = `${next.websiteName} — WhatsApp OTP Gateway`;
           }}
           onOpenUserPanel={
             userToken && user ? () => navigate({ name: 'panel' }, '/dashboard') : undefined
